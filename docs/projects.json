@@ -69,6 +69,19 @@
       ]
     },
     {
+      "id": "fishing",
+      "name": "Fishing + tic-tac-toe",
+      "repo": "Fishing",
+      "blurb": "A fishing game and a rainbow tic-tac-toe. Built by James with his new buddy Claude.",
+      "boards": [
+        { "board": "cyd28",      "manifest": "Fishing/firmware/cyd28.json" },
+        { "board": "cyd28usb2",  "manifest": "Fishing/firmware/cyd28usb2.json" },
+        { "board": "cyd40",      "manifest": "Fishing/firmware/cyd40.json" },
+        { "board": "freenove4",  "manifest": "Fishing/firmware/freenove4.json" },
+        { "board": "freenove28", "manifest": "Fishing/firmware/freenove28.json" }
+      ]
+    },
+    {
       "id": "weather",
       "name": "Weather",
       "repo": "CYD_Weather",
