@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CYD Installer</title>
+<meta name="description" content="One page to flash any of Grey Lancaster's CYD and Freenove touchscreen projects from Chrome or Edge.">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.1.0/dist/web/install-button.js?module"></script>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --muted: #66645e; --line: #dedbd2;
+    --accent: #c99a00; --accent-ink: #1d1d1b; --warn-bg: #fff6d6; --warn-line: #e8d48a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614; --card: #22221f; --ink: #eeece6; --muted: #a3a097; --line: #3a3934;
+      --accent: #f2c230; --accent-ink: #161614; --warn-bg: #2e2a1a; --warn-line: #5a4f22;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin: 0 0 6px; }
+  .step { display: inline-block; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--accent);
+          color: var(--accent-ink); text-align: center; line-height: 1.6em; font-size: .85em; margin-right: 6px; }
+  select { width: 100%; font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+           background: var(--bg); color: var(--ink); margin-bottom: 6px; }
+  .field + .field { margin-top: 18px; }
+  .meta { color: var(--muted); font-size: .92rem; min-height: 1.4em; margin: 2px 0 0; }
+  .meta a { color: inherit; }
+  .version { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+  #install { margin-top: 22px; }
+  esp-web-install-button { --esp-tools-button-color: var(--accent); --esp-tools-button-text-color: var(--accent-ink);
+                           --esp-tools-button-border-radius: 8px; }
+  .notice { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 10px 12px; font-size: .92rem; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  ul { padding-left: 1.2em; margin: 6px 0; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.yes { text-align: center; }
+  th.c { text-align: center; }
+  .scroll { overflow-x: auto; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 24px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CYD Installer</h1>
+  <p class="sub">Flash any of my touchscreen projects onto a Cheap Yellow Display or Freenove board, straight from the browser.</p>
+
+  <div class="card">
+    <div class="field">
+      <label for="project"><span class="step">1</span>Project</label>
+      <select id="project"></select>
+      <p class="meta" id="projectMeta"></p>
+    </div>
+    <div class="field">
+      <label for="board"><span class="step">2</span>Your board</label>
+      <select id="board"></select>
+      <p class="meta" id="boardMeta"></p>
+    </div>
+    <div id="install">
+      <esp-web-install-button id="btn">
+        <span slot="unsupported" class="notice" style="display:block">
+          This browser can't talk to USB devices. Open this page in <strong>Chrome or Edge</strong> on a computer
+          (Firefox, Safari and phones won't work).
+        </span>
+        <span slot="not-allowed" class="notice" style="display:block">This page must be opened over https.</span>
+      </esp-web-install-button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Before you click Connect</h2>
+    <ul>
+      <li>Plug the board into the computer with a USB <em>data</em> cable (some cables only charge).</li>
+      <li>No port shows up? Install the <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener">CH340 driver</a> (CYD boards).
+          On the Freenove S3 boards, hold <strong>BOOT</strong> while plugging in.</li>
+      <li>Flashing replaces everything on the board, including saved WiFi. The first start asks for WiFi again
+          (and on resistive-touch boards, asks you to tap crosshairs to calibrate).</li>
+      <li>Wrong board picked? You get a white screen or odd colours. Nothing is damaged; flash a different board.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>What runs where</h2>
+    <div class="scroll"><table id="matrix"></table></div>
+  </div>
+
+  <footer>
+    Each project's firmware is pulled live from that project's own installer site, so this page always flashes the latest build.
+    Source: <a href="https://github.com/Grey-Lancaster/CYD-Installer">github.com/Grey-Lancaster/CYD-Installer</a>
+  </footer>
+</main>
+
+<script>
+const BASE = "https://grey-lancaster.github.io/";
+const projectSel = document.getElementById("project");
+const boardSel = document.getElementById("board");
+const btn = document.getElementById("btn");
+const projectMeta = document.getElementById("projectMeta");
+const boardMeta = document.getElementById("boardMeta");
+let data, blobUrl;
+const versions = {};
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function getParams() {
+  const p = new URLSearchParams(location.search);
+  return { project: p.get("project"), board: p.get("board") };
+}
+function setParams() {
+  const p = new URLSearchParams({ project: projectSel.value, board: boardSel.value });
+  history.replaceState(null, "", "?" + p.toString());
+}
+
+function currentProject() { return data.projects.find(p => p.id === projectSel.value); }
+
+async function loadVersion(proj) {
+  if (proj.noRelease || versions[proj.id] !== undefined) return;
+  versions[proj.id] = null;
+  try {
+    const r = await fetch(`https://api.github.com/repos/Grey-Lancaster/${proj.repo}/releases/latest`);
+    if (r.ok) versions[proj.id] = (await r.json()).tag_name;
+  } catch (e) { /* version is a nicety; ignore */ }
+  if (currentProject() === proj) renderProjectMeta();
+}
+
+function renderProjectMeta() {
+  const proj = currentProject();
+  const v = versions[proj.id];
+  projectMeta.innerHTML = esc(proj.blurb) +
+    (v ? ` Latest release <span class="version">${esc(v)}</span>.` : "") +
+    ` <a href="https://github.com/Grey-Lancaster/${proj.repo}" target="_blank" rel="noopener">Project page</a>` +
+    ` &middot; <a href="${BASE}${proj.repo}/" target="_blank" rel="noopener">its own installer</a>`;
+}
+
+function fillBoards(wanted) {
+  const proj = currentProject();
+  boardSel.innerHTML = proj.boards.map(b =>
+    `<option value="${b.board}">${esc(data.boards[b.board].label)}</option>`).join("");
+  if (wanted && proj.boards.some(b => b.board === wanted)) boardSel.value = wanted;
+  renderProjectMeta();
+  loadVersion(proj);
+  selectBoard();
+}
+
+function selectBoard() {
+  const proj = currentProject();
+  const entry = proj.boards.find(b => b.board === boardSel.value);
+  boardMeta.textContent = data.boards[entry.board].hint || "";
+  if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+  if (entry.manifest) {
+    btn.manifest = BASE + entry.manifest;
+  } else {
+    const manifest = {
+      name: `${proj.name} (${data.boards[entry.board].label})`,
+      version: versions[proj.id] || "latest",
+      new_install_prompt_erase: true,
+      builds: [{ chipFamily: entry.chip, improv: false, parts: [{ path: BASE + entry.bin, offset: 0 }] }]
+    };
+    blobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" }));
+    btn.manifest = blobUrl;
+  }
+  btn.setAttribute("manifest", btn.manifest);
+  setParams();
+}
+
+function renderMatrix() {
+  const keys = Object.keys(data.boards);
+  const short = { cyd28: "CYD 2.8", cyd28usb2: "CYD 2.8 2-USB", cyd28inv: "CYD 2.8 inv.", cyd35: "CYD 3.5",
+                  cyd40: "Freenove 4.0 ESP32", freenove4: "Freenove 4.0 S3", freenove28: "Freenove 2.8 S3", crowpanel7: "CrowPanel 7" };
+  const used = keys.filter(k => data.projects.some(p => p.boards.some(b => b.board === k)));
+  let html = "<tr><th>Project</th>" + used.map(k => `<th class="c">${esc(short[k] || k)}</th>`).join("") + "</tr>";
+  for (const p of data.projects) {
+    html += `<tr><td>${esc(p.name)}</td>` +
+      used.map(k => `<td class="yes">${p.boards.some(b => b.board === k) ? "&#10003;" : ""}</td>`).join("") + "</tr>";
+  }
+  document.getElementById("matrix").innerHTML = html;
+}
+
+(async () => {
+  data = await (await fetch("projects.json", { cache: "no-cache" })).json();
+  projectSel.innerHTML = data.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  const want = getParams();
+  if (want.project && data.projects.some(p => p.id === want.project)) projectSel.value = want.project;
+  projectSel.addEventListener("change", () => fillBoards(boardSel.value));
+  boardSel.addEventListener("change", selectBoard);
+  fillBoards(want.board);
+  renderMatrix();
+})();
+</script>
+</body>
+</html>
