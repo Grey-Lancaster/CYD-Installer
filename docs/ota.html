@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CYD WiFi Update</title>
+<meta name="description" content="Update a CYD or Freenove board over WiFi and keep its WiFi login, touch calibration and settings.">
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --muted: #66645e; --line: #dedbd2;
+    --accent: #c99a00; --accent-ink: #1d1d1b; --warn-bg: #fff6d6; --warn-line: #e8d48a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614; --card: #22221f; --ink: #eeece6; --muted: #a3a097; --line: #3a3934;
+      --accent: #f2c230; --accent-ink: #161614; --warn-bg: #2e2a1a; --warn-line: #5a4f22;
+    }
+  }
+  * { box-sizing: border-box; }
+  a { color: inherit; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin: 0 0 6px; }
+  .step { display: inline-block; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--accent);
+          color: var(--accent-ink); text-align: center; line-height: 1.6em; font-size: .85em; margin-right: 6px; }
+  select, input { width: 100%; font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+                  background: var(--bg); color: var(--ink); margin-bottom: 6px; }
+  .field + .field { margin-top: 18px; }
+  .meta { color: var(--muted); font-size: .92rem; min-height: 1.4em; margin: 2px 0 0; }
+  .meta a, footer a, .card a { color: inherit; }
+  .version { font-weight: 600; color: var(--ink); }
+  .actions { display: grid; gap: 10px; margin-top: 22px; }
+  .btn { display: block; text-align: center; text-decoration: none; font-weight: 600; padding: 12px 14px; border-radius: 8px;
+         background: var(--accent); color: var(--accent-ink) !important; border: 1px solid var(--accent); }
+  .btn.secondary { background: transparent; color: var(--ink) !important; border-color: var(--line); }
+  .btn .n { opacity: .7; margin-right: 6px; }
+  .notice { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 10px 12px; font-size: .92rem; margin-top: 16px; }
+  .notice:empty { display: none; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  ol, ul { padding-left: 1.3em; margin: 6px 0; }
+  li { margin: 4px 0; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 24px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>WiFi Update</h1>
+  <p class="sub">Update a board that's already on your WiFi, without a USB cable. It keeps the WiFi login,
+    touch calibration and settings. For a new board, use the <a href="./">USB installer</a> instead.</p>
+
+  <div class="card">
+    <div class="field">
+      <label for="project"><span class="step">1</span>Project on the board</label>
+      <select id="project"></select>
+      <p class="meta" id="projectMeta"></p>
+    </div>
+    <div class="field">
+      <label for="board"><span class="step">2</span>Your board</label>
+      <select id="board"></select>
+      <p class="meta">Pick the same one you used when you first installed it.</p>
+    </div>
+    <div class="field" id="addrField">
+      <label for="addr"><span class="step">3</span>The board's address</label>
+      <input id="addr" autocomplete="off" spellcheck="false" inputmode="url">
+      <p class="meta">Filled in with the board's usual name. If you renamed it, or the name doesn't open, type the IP address
+        shown on the board's screen or settings page (for example <code>192.168.1.50</code>).</p>
+    </div>
+
+    <div class="actions" id="actions">
+      <a class="btn" id="dl" href="#" download><span class="n">A</span>Download the update file</a>
+      <a class="btn secondary" id="open" href="#" target="_blank" rel="noopener"><span class="n">B</span>Open the board's update page</a>
+    </div>
+    <div class="notice" id="note"></div>
+  </div>
+
+  <div class="card" id="how">
+    <h2>What to do on the board's update page</h2>
+    <ol>
+      <li>Click <strong>A</strong> above. The file lands in your Downloads folder.</li>
+      <li>Click <strong>B</strong>. The board's own update page opens in a new tab.</li>
+      <li>There, choose <strong>Firmware</strong> if it asks, then pick the file you just downloaded.</li>
+      <li>Wait for it to say it's done. The board restarts by itself in about 30 seconds and comes back on your WiFi.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>If something goes wrong</h2>
+    <ul>
+      <li><strong>Page B won't open:</strong> the computer and the board have to be on the same WiFi network.
+        Phones often can't open <code>.local</code> names; use the IP address instead.</li>
+      <li><strong>The board says the file is wrong:</strong> you picked a board meant for a different chip.
+        Nothing was changed; pick the right board and try again.</li>
+      <li><strong>White screen or odd colours after the update:</strong> it's the right project but the wrong board.
+        It's still on WiFi, so update again with another board choice.</li>
+      <li><strong>Switching to a different project:</strong> Fish Tank, Deer Hunt, Show Jumping and Fishing can replace each other
+        this way (WiFi carries over; it may ask for touch calibration again). Anything else, use the USB installer.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Why two steps? A web page on the internet isn't allowed to send files to devices on your home network by itself,
+    so your browser downloads the file and you hand it to the board's own update page.
+    Source: <a href="https://github.com/Grey-Lancaster/CYD-Installer">github.com/Grey-Lancaster/CYD-Installer</a>
+  </footer>
+</main>
+
+<script>
+const projectSel = document.getElementById("project");
+const boardSel = document.getElementById("board");
+const addr = document.getElementById("addr");
+const dl = document.getElementById("dl");
+const openBtn = document.getElementById("open");
+const note = document.getElementById("note");
+const projectMeta = document.getElementById("projectMeta");
+let data;
+const versions = {};
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function recall(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+const currentProject = () => data.projects.find(p => p.id === projectSel.value);
+const currentEntry = () => currentProject().boards.find(b => b.board === boardSel.value);
+
+function updateUrl(proj, entry) {
+  if (entry.updateUrl) return entry.updateUrl;
+  if (entry.update) return `https://github.com/Grey-Lancaster/${proj.repo}/releases/latest/download/${entry.update}`;
+  return null;
+}
+
+// "fishtank" -> "fishtank.local"; IPs, dotted names and "host:port" are left alone.
+function hostOf(v) {
+  v = v.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+  if (!v) return "";
+  if (/^[\d.]+(:\d+)?$/.test(v) || v.includes(".")) return v;
+  return v + ".local";
+}
+
+async function loadVersion(proj) {
+  if (proj.noRelease || versions[proj.id] !== undefined) return;
+  versions[proj.id] = null;
+  try {
+    const r = await fetch(`https://api.github.com/repos/Grey-Lancaster/${proj.repo}/releases/latest`);
+    if (r.ok) versions[proj.id] = (await r.json()).tag_name;
+  } catch (e) {}
+  if (currentProject() === proj) render();
+}
+
+function fillBoards(wanted) {
+  const proj = currentProject();
+  boardSel.innerHTML = proj.boards.map(b => `<option value="${b.board}">${esc(data.boards[b.board].label)}</option>`).join("");
+  if (wanted && proj.boards.some(b => b.board === wanted)) boardSel.value = wanted;
+  loadVersion(proj);
+  setAddrDefault();
+}
+
+function setAddrDefault() {
+  const entry = currentEntry();
+  const saved = recall(`ota-addr:${projectSel.value}:${boardSel.value}`);
+  addr.value = saved || (entry.host ? entry.host + ".local" : "");
+  render();
+}
+
+function render() {
+  const proj = currentProject();
+  const entry = currentEntry();
+  const v = versions[proj.id];
+  projectMeta.innerHTML = esc(proj.blurb) + (v ? ` Latest release <span class="version">${esc(v)}</span>.` : "");
+  const url = updateUrl(proj, entry);
+  const ok = !!url;
+  document.getElementById("actions").hidden = !ok;
+  document.getElementById("addrField").hidden = !ok;
+  document.getElementById("how").hidden = !ok;
+  note.textContent = proj.otaNote || "";
+  if (!ok) return;
+  dl.href = url;
+  dl.innerHTML = `<span class="n">A</span>Download the update file${v ? " (" + esc(v) + ")" : ""}`;
+  const host = hostOf(addr.value);
+  openBtn.href = host ? `http://${host}${proj.otaPath || "/update"}` : "#";
+  openBtn.innerHTML = `<span class="n">B</span>Open the board's update page` + (host ? ` (${esc(host)})` : "");
+  const p = new URLSearchParams({ project: proj.id, board: entry.board });
+  history.replaceState(null, "", "?" + p.toString());
+}
+
+openBtn.addEventListener("click", e => {
+  if (!hostOf(addr.value)) { e.preventDefault(); addr.focus(); return; }
+  store(`ota-addr:${projectSel.value}:${boardSel.value}`, addr.value.trim());
+});
+
+(async () => {
+  data = await (await fetch("projects.json", { cache: "no-cache" })).json();
+  projectSel.innerHTML = data.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  const q = new URLSearchParams(location.search);
+  if (data.projects.some(p => p.id === q.get("project"))) projectSel.value = q.get("project");
+  projectSel.addEventListener("change", () => fillBoards(boardSel.value));
+  boardSel.addEventListener("change", setAddrDefault);
+  addr.addEventListener("input", render);
+  fillBoards(q.get("board"));
+})();
+</script>
+</body>
+</html>

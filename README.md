@@ -17,3 +17,9 @@ Edit `docs/projects.json`:
 Paths are relative to `https://grey-lancaster.github.io/`. The project needs a GitHub Pages site; files attached to a GitHub Release can't be fetched by the browser.
 
 You can link straight to a choice: `?project=fishtank&board=cyd28`.
+
+## WiFi Update page
+
+**https://grey-lancaster.github.io/CYD-Installer/ota.html** updates a board that is already on WiFi without wiping it, so the WiFi login, touch calibration and settings are kept. Pick the project and board; button A downloads the app-only update file from the project's latest release, button B opens the board's own update page (`http://<name>.local/update`, ElegantOTA or the project's own form) where you pick that file.
+
+It is two clicks rather than one because a page on github.io can't send files to a device on your home network (browsers block https → http-on-the-LAN requests), and browsers can't speak the ArduinoOTA/espota protocol at all. Every project that has ArduinoOTA also has the web update page, so nothing is lost.

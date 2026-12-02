@@ -1,5 +1,5 @@
 {
-  "_readme": "One entry per project. A board either points at the project's own esp-web-tools manifest (\"manifest\") or at a merged factory .bin flashed at 0x0 (\"bin\" + \"chip\"). Paths are relative to https://grey-lancaster.github.io/ so the hub always flashes whatever each project's Pages site currently serves.",
+  "_readme": "One entry per project. A board either points at the project's own esp-web-tools manifest (\"manifest\") or at a merged factory .bin flashed at 0x0 (\"bin\" + \"chip\"). Paths are relative to https://grey-lancaster.github.io/ so the hub always flashes whatever each project's Pages site currently serves. For the OTA page, \"update\" is the app-only asset name on the project's latest GitHub Release (or \"updateUrl\" for a full URL) and \"host\" is the board's default network name.",
   "projects": [
     {
       "id": "photoframe",
@@ -7,14 +7,50 @@
       "repo": "CYD-PhotoFrame",
       "blurb": "Slideshow from an SD card, touch controls, web page for photos and settings.",
       "boards": [
-        { "board": "cyd28",      "manifest": "CYD-PhotoFrame/manifest.json" },
-        { "board": "cyd28usb2",  "manifest": "CYD-PhotoFrame/firmware2.json" },
-        { "board": "cyd28inv",   "manifest": "CYD-PhotoFrame/CYD2bPhotoFrame.json" },
-        { "board": "cyd35",      "manifest": "CYD-PhotoFrame/cyd35.json" },
-        { "board": "cyd40",      "manifest": "CYD-PhotoFrame/cyd40.json" },
-        { "board": "freenove4",  "manifest": "CYD-PhotoFrame/freenove4.json" },
-        { "board": "freenove28", "manifest": "CYD-PhotoFrame/freenove28.json" }
-      ]
+        {
+          "board": "cyd28",
+          "manifest": "CYD-PhotoFrame/manifest.json",
+          "update": "CYD-PhotoFrame-cyd-update.bin",
+          "host": "photoframe"
+        },
+        {
+          "board": "cyd28usb2",
+          "manifest": "CYD-PhotoFrame/firmware2.json",
+          "update": "CYD-PhotoFrame-cyd2usb-update.bin",
+          "host": "photoframe"
+        },
+        {
+          "board": "cyd28inv",
+          "manifest": "CYD-PhotoFrame/CYD2bPhotoFrame.json",
+          "update": "CYD-PhotoFrame-cyd2b-update.bin",
+          "host": "photoframe"
+        },
+        {
+          "board": "cyd35",
+          "manifest": "CYD-PhotoFrame/cyd35.json",
+          "update": "CYD-PhotoFrame-cyd35-update.bin",
+          "host": "photoframe"
+        },
+        {
+          "board": "cyd40",
+          "manifest": "CYD-PhotoFrame/cyd40.json",
+          "update": "CYD-PhotoFrame-cyd40-update.bin",
+          "host": "photoframe"
+        },
+        {
+          "board": "freenove4",
+          "manifest": "CYD-PhotoFrame/freenove4.json",
+          "update": "CYD-PhotoFrame-freenove4-update.bin",
+          "host": "photoframe4"
+        },
+        {
+          "board": "freenove28",
+          "manifest": "CYD-PhotoFrame/freenove28.json",
+          "update": "CYD-PhotoFrame-freenove28-update.bin",
+          "host": "photoframe28"
+        }
+      ],
+      "otaNote": "Only from PhotoFrame to PhotoFrame. Switching another project to PhotoFrame (or back) needs the USB installer, because PhotoFrame uses a different flash layout."
     },
     {
       "id": "fishtank",
@@ -22,11 +58,41 @@
       "repo": "CYD-and-Freenove-Fish-Tank",
       "blurb": "Animated aquarium: swimming fish, bubbles, kelp, tap to feed, clock and alarm.",
       "boards": [
-        { "board": "cyd28",      "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-cyd28.bin",      "chip": "ESP32" },
-        { "board": "cyd28usb2",  "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-cyd28-2usb.bin", "chip": "ESP32" },
-        { "board": "cyd40",      "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-cyd40.bin",      "chip": "ESP32" },
-        { "board": "freenove4",  "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium.bin",            "chip": "ESP32-S3" },
-        { "board": "freenove28", "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-freenove28.bin", "chip": "ESP32-S3" }
+        {
+          "board": "cyd28",
+          "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-cyd28.bin",
+          "chip": "ESP32",
+          "update": "Fish-Tank-cyd28-update.bin",
+          "host": "cydfishtank"
+        },
+        {
+          "board": "cyd28usb2",
+          "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-cyd28-2usb.bin",
+          "chip": "ESP32",
+          "update": "Fish-Tank-cyd28usb2-update.bin",
+          "host": "cydfishtank"
+        },
+        {
+          "board": "cyd40",
+          "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-cyd40.bin",
+          "chip": "ESP32",
+          "update": "Fish-Tank-cyd40-update.bin",
+          "host": "cydfishtank40"
+        },
+        {
+          "board": "freenove4",
+          "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium.bin",
+          "chip": "ESP32-S3",
+          "update": "Fish-Tank-freenove4-update.bin",
+          "host": "fishtank"
+        },
+        {
+          "board": "freenove28",
+          "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-freenove28.bin",
+          "chip": "ESP32-S3",
+          "update": "Fish-Tank-freenove28-update.bin",
+          "host": "fishtank28"
+        }
       ]
     },
     {
@@ -35,11 +101,41 @@
       "repo": "CYD-and-Freenove-Deer-and-Turkey-display",
       "blurb": "Deer and turkeys wander an autumn woods, with a clock and alarm clock.",
       "boards": [
-        { "board": "cyd28",      "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-cyd28.bin",      "chip": "ESP32" },
-        { "board": "cyd28usb2",  "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-cyd28usb2.bin",  "chip": "ESP32" },
-        { "board": "cyd40",      "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-cyd40.bin",      "chip": "ESP32" },
-        { "board": "freenove4",  "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-freenove4.bin",  "chip": "ESP32-S3" },
-        { "board": "freenove28", "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-freenove28.bin", "chip": "ESP32-S3" }
+        {
+          "board": "cyd28",
+          "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-cyd28.bin",
+          "chip": "ESP32",
+          "update": "Deer-Hunt-cyd28-update.bin",
+          "host": "cyddeerhunt"
+        },
+        {
+          "board": "cyd28usb2",
+          "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-cyd28usb2.bin",
+          "chip": "ESP32",
+          "update": "Deer-Hunt-cyd28usb2-update.bin",
+          "host": "cyddeerhunt"
+        },
+        {
+          "board": "cyd40",
+          "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-cyd40.bin",
+          "chip": "ESP32",
+          "update": "Deer-Hunt-cyd40-update.bin",
+          "host": "deerhunt40"
+        },
+        {
+          "board": "freenove4",
+          "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-freenove4.bin",
+          "chip": "ESP32-S3",
+          "update": "Deer-Hunt-freenove4-update.bin",
+          "host": "deerhunt"
+        },
+        {
+          "board": "freenove28",
+          "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-freenove28.bin",
+          "chip": "ESP32-S3",
+          "update": "Deer-Hunt-freenove28-update.bin",
+          "host": "deerhunt28"
+        }
       ]
     },
     {
@@ -49,11 +145,28 @@
       "blurb": "Both apps on one board; switch from the web page or the BOOT button. USB updates only.",
       "noRelease": true,
       "boards": [
-        { "board": "cyd28",      "bin": "Fishtank-Deer-Hunt-combo/firmware/fishtank-deerhunt-cyd28.bin",      "chip": "ESP32" },
-        { "board": "cyd28usb2",  "bin": "Fishtank-Deer-Hunt-combo/firmware/fishtank-deerhunt-cyd28usb2.bin",  "chip": "ESP32" },
-        { "board": "freenove4",  "bin": "Fishtank-Deer-Hunt-combo/firmware/fishtank-deerhunt-freenove4.bin",  "chip": "ESP32-S3" },
-        { "board": "freenove28", "bin": "Fishtank-Deer-Hunt-combo/firmware/fishtank-deerhunt-freenove28.bin", "chip": "ESP32-S3" }
-      ]
+        {
+          "board": "cyd28",
+          "bin": "Fishtank-Deer-Hunt-combo/firmware/fishtank-deerhunt-cyd28.bin",
+          "chip": "ESP32"
+        },
+        {
+          "board": "cyd28usb2",
+          "bin": "Fishtank-Deer-Hunt-combo/firmware/fishtank-deerhunt-cyd28usb2.bin",
+          "chip": "ESP32"
+        },
+        {
+          "board": "freenove4",
+          "bin": "Fishtank-Deer-Hunt-combo/firmware/fishtank-deerhunt-freenove4.bin",
+          "chip": "ESP32-S3"
+        },
+        {
+          "board": "freenove28",
+          "bin": "Fishtank-Deer-Hunt-combo/firmware/fishtank-deerhunt-freenove28.bin",
+          "chip": "ESP32-S3"
+        }
+      ],
+      "otaNote": "This one has no WiFi updates. Use the USB installer."
     },
     {
       "id": "showjumping",
@@ -61,11 +174,41 @@
       "repo": "Show-Jumping",
       "blurb": "Animated show-jumping arena: horses and riders take the course.",
       "boards": [
-        { "board": "cyd28",      "bin": "Show-Jumping/firmware/show-jumping-cyd28.bin",      "chip": "ESP32" },
-        { "board": "cyd28usb2",  "bin": "Show-Jumping/firmware/show-jumping-cyd28usb2.bin",  "chip": "ESP32" },
-        { "board": "cyd40",      "bin": "Show-Jumping/firmware/show-jumping-cyd40.bin",      "chip": "ESP32" },
-        { "board": "freenove4",  "bin": "Show-Jumping/firmware/show-jumping-freenove4.bin",  "chip": "ESP32-S3" },
-        { "board": "freenove28", "bin": "Show-Jumping/firmware/show-jumping-freenove28.bin", "chip": "ESP32-S3" }
+        {
+          "board": "cyd28",
+          "bin": "Show-Jumping/firmware/show-jumping-cyd28.bin",
+          "chip": "ESP32",
+          "update": "Show-Jumping-cyd28-update.bin",
+          "host": "cydshowjump"
+        },
+        {
+          "board": "cyd28usb2",
+          "bin": "Show-Jumping/firmware/show-jumping-cyd28usb2.bin",
+          "chip": "ESP32",
+          "update": "Show-Jumping-cyd28usb2-update.bin",
+          "host": "cydshowjump"
+        },
+        {
+          "board": "cyd40",
+          "bin": "Show-Jumping/firmware/show-jumping-cyd40.bin",
+          "chip": "ESP32",
+          "update": "Show-Jumping-cyd40-update.bin",
+          "host": "showjump40"
+        },
+        {
+          "board": "freenove4",
+          "bin": "Show-Jumping/firmware/show-jumping-freenove4.bin",
+          "chip": "ESP32-S3",
+          "update": "Show-Jumping-freenove4-update.bin",
+          "host": "showjump"
+        },
+        {
+          "board": "freenove28",
+          "bin": "Show-Jumping/firmware/show-jumping-freenove28.bin",
+          "chip": "ESP32-S3",
+          "update": "Show-Jumping-freenove28-update.bin",
+          "host": "showjump28"
+        }
       ]
     },
     {
@@ -74,11 +217,36 @@
       "repo": "Fishing",
       "blurb": "A fishing game and a rainbow tic-tac-toe. Built by James with his new buddy Claude.",
       "boards": [
-        { "board": "cyd28",      "manifest": "Fishing/firmware/cyd28.json" },
-        { "board": "cyd28usb2",  "manifest": "Fishing/firmware/cyd28usb2.json" },
-        { "board": "cyd40",      "manifest": "Fishing/firmware/cyd40.json" },
-        { "board": "freenove4",  "manifest": "Fishing/firmware/freenove4.json" },
-        { "board": "freenove28", "manifest": "Fishing/firmware/freenove28.json" }
+        {
+          "board": "cyd28",
+          "manifest": "Fishing/firmware/cyd28.json",
+          "update": "Fishing-cyd28-app.bin",
+          "host": "games-cyd28"
+        },
+        {
+          "board": "cyd28usb2",
+          "manifest": "Fishing/firmware/cyd28usb2.json",
+          "update": "Fishing-cyd28usb2-app.bin",
+          "host": "games-cyd28usb2"
+        },
+        {
+          "board": "cyd40",
+          "manifest": "Fishing/firmware/cyd40.json",
+          "update": "Fishing-cyd40-app.bin",
+          "host": "games-cyd40"
+        },
+        {
+          "board": "freenove4",
+          "manifest": "Fishing/firmware/freenove4.json",
+          "update": "Fishing-freenove4-app.bin",
+          "host": "games-freenove4"
+        },
+        {
+          "board": "freenove28",
+          "manifest": "Fishing/firmware/freenove28.json",
+          "update": "Fishing-freenove28-app.bin",
+          "host": "games-freenove28"
+        }
       ]
     },
     {
@@ -87,11 +255,33 @@
       "repo": "CYD_Weather",
       "blurb": "Forecast, hourly detail, trends, sun and moon, and weather alerts.",
       "boards": [
-        { "board": "cyd28",     "manifest": "CYD_Weather/cyd.json" },
-        { "board": "cyd28usb2", "manifest": "CYD_Weather/cyd2usb.json" },
-        { "board": "cyd28inv",  "manifest": "CYD_Weather/cyd2b.json" },
-        { "board": "cyd35",     "manifest": "CYD_Weather/cyd35.json" }
-      ]
+        {
+          "board": "cyd28",
+          "manifest": "CYD_Weather/cyd.json",
+          "update": "CYD-Weather-cyd-firmware.bin",
+          "host": "cyd-weather"
+        },
+        {
+          "board": "cyd28usb2",
+          "manifest": "CYD_Weather/cyd2usb.json",
+          "update": "CYD-Weather-cyd2usb-firmware.bin",
+          "host": "cyd-weather"
+        },
+        {
+          "board": "cyd28inv",
+          "manifest": "CYD_Weather/cyd2b.json",
+          "update": "CYD-Weather-cyd2b-firmware.bin",
+          "host": "cyd-weather"
+        },
+        {
+          "board": "cyd35",
+          "manifest": "CYD_Weather/cyd35.json",
+          "update": "CYD-Weather-cyd35-firmware.bin",
+          "host": "cyd-weather"
+        }
+      ],
+      "otaPath": "/",
+      "otaNote": "Weather has no separate update page: button B opens its settings page. Scroll to Firmware update and pick the file there."
     },
     {
       "id": "obd2",
@@ -99,10 +289,30 @@
       "repo": "CYD-OBD2",
       "blurb": "Gauges and trouble-code reader with a Bluetooth ELM327 adapter.",
       "boards": [
-        { "board": "cyd28",     "manifest": "CYD-OBD2/cyd.json" },
-        { "board": "cyd28usb2", "manifest": "CYD-OBD2/cyd2usb.json" },
-        { "board": "cyd28inv",  "manifest": "CYD-OBD2/cyd2b.json" },
-        { "board": "cyd35",     "manifest": "CYD-OBD2/cyd35.json" }
+        {
+          "board": "cyd28",
+          "manifest": "CYD-OBD2/cyd.json",
+          "update": "CYD-OBD-cyd-firmware.bin",
+          "host": "cyd-obd2"
+        },
+        {
+          "board": "cyd28usb2",
+          "manifest": "CYD-OBD2/cyd2usb.json",
+          "update": "CYD-OBD-cyd2usb-firmware.bin",
+          "host": "cyd-obd2"
+        },
+        {
+          "board": "cyd28inv",
+          "manifest": "CYD-OBD2/cyd2b.json",
+          "update": "CYD-OBD-cyd2b-firmware.bin",
+          "host": "cyd-obd2"
+        },
+        {
+          "board": "cyd35",
+          "manifest": "CYD-OBD2/cyd35.json",
+          "update": "CYD-OBD-cyd35-firmware.bin",
+          "host": "cyd-obd2"
+        }
       ]
     },
     {
@@ -111,19 +321,54 @@
       "repo": "Claude_usage",
       "blurb": "Shows your Claude usage limits on a small screen.",
       "boards": [
-        { "board": "cyd28",      "manifest": "Claude_usage/firmware/direct/manifest.json" },
-        { "board": "crowpanel7", "manifest": "Claude_usage/firmware/crowpanel7/manifest.json" }
-      ]
+        {
+          "board": "cyd28",
+          "manifest": "Claude_usage/firmware/direct/manifest.json",
+          "updateUrl": "https://grey-lancaster.github.io/Claude_usage/firmware/direct/firmware.bin",
+          "host": "claudeusage"
+        },
+        {
+          "board": "crowpanel7",
+          "manifest": "Claude_usage/firmware/crowpanel7/manifest.json",
+          "updateUrl": "https://grey-lancaster.github.io/Claude_usage/firmware/crowpanel7/firmware.bin",
+          "host": "claudeusage"
+        }
+      ],
+      "otaNote": "The update page asks for a login: user admin, password changeme (unless you built your own with a different one)."
     }
   ],
   "boards": {
-    "cyd28":      { "label": "CYD 2.8\" (ILI9341, the standard CYD, 1 USB port)", "hint": "Try this first for any 2.8\" CYD." },
-    "cyd28usb2":  { "label": "CYD 2.8\" 2-USB (ST7789)", "hint": "Pick this if the standard build gives a white screen." },
-    "cyd28inv":   { "label": "CYD 2.8\" (ILI9341, inverted colours)", "hint": "Pick this if the standard build shows a negative picture." },
-    "cyd35":      { "label": "CYD 3.5\" (ST7796, 480x320)", "hint": "For the ESP32-3248S035 style 3.5\" board." },
-    "cyd40":      { "label": "Freenove ESP32 Display 4.0\" (ESP32-32E, ST7796, resistive touch)", "hint": "The plain-ESP32 4\" board, not the S3 one." },
-    "freenove4":  { "label": "Freenove 4.0\" FNK0104S (ESP32-S3, 480x320)", "hint": "If the computer can't find it, hold BOOT while plugging in USB." },
-    "freenove28": { "label": "Freenove 2.8\" FNK0104B/AB (ESP32-S3, 320x240)", "hint": "If the computer can't find it, hold BOOT while plugging in USB." },
-    "crowpanel7": { "label": "Elecrow CrowPanel 7\" (ESP32-S3, 800x480)", "hint": "" }
+    "cyd28": {
+      "label": "CYD 2.8\" (ILI9341, the standard CYD, 1 USB port)",
+      "hint": "Try this first for any 2.8\" CYD."
+    },
+    "cyd28usb2": {
+      "label": "CYD 2.8\" 2-USB (ST7789)",
+      "hint": "Pick this if the standard build gives a white screen."
+    },
+    "cyd28inv": {
+      "label": "CYD 2.8\" (ILI9341, inverted colours)",
+      "hint": "Pick this if the standard build shows a negative picture."
+    },
+    "cyd35": {
+      "label": "CYD 3.5\" (ST7796, 480x320)",
+      "hint": "For the ESP32-3248S035 style 3.5\" board."
+    },
+    "cyd40": {
+      "label": "Freenove ESP32 Display 4.0\" (ESP32-32E, ST7796, resistive touch)",
+      "hint": "The plain-ESP32 4\" board, not the S3 one."
+    },
+    "freenove4": {
+      "label": "Freenove 4.0\" FNK0104S (ESP32-S3, 480x320)",
+      "hint": "If the computer can't find it, hold BOOT while plugging in USB."
+    },
+    "freenove28": {
+      "label": "Freenove 2.8\" FNK0104B/AB (ESP32-S3, 320x240)",
+      "hint": "If the computer can't find it, hold BOOT while plugging in USB."
+    },
+    "crowpanel7": {
+      "label": "Elecrow CrowPanel 7\" (ESP32-S3, 800x480)",
+      "hint": ""
+    }
   }
 }
