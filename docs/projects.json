@@ -332,6 +332,18 @@
           "manifest": "Thermomaven/cyd40.json",
           "update": "ThermoMaven-cyd40-update.bin",
           "host": "thermomaven"
+        },
+        {
+          "board": "freenove4",
+          "manifest": "Thermomaven/freenove4.json",
+          "update": "ThermoMaven-freenove4-update.bin",
+          "host": "thermomaven4"
+        },
+        {
+          "board": "freenove28",
+          "manifest": "Thermomaven/freenove28.json",
+          "update": "ThermoMaven-freenove28-update.bin",
+          "host": "thermomaven28"
         }
       ]
     },
