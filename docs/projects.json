@@ -318,7 +318,7 @@
     {
       "id": "thermomaven",
       "name": "ThermoMaven display",
-      "repo": "Thermomaven",
+      "repo": "CYD_Themomaven",
       "blurb": "Live probe, grill and target temperatures from a ThermoMaven thermometer; tap to change the target. Via Home Assistant or the ThermoMaven cloud.",
       "boards": [
         {
