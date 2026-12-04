@@ -316,6 +316,20 @@
       ]
     },
     {
+      "id": "thermomaven",
+      "name": "ThermoMaven display",
+      "repo": "Thermomaven",
+      "blurb": "Live probe, grill and target temperatures from a ThermoMaven thermometer; tap to change the target. Via Home Assistant or the ThermoMaven cloud.",
+      "boards": [
+        {
+          "board": "cyd40",
+          "manifest": "Thermomaven/cyd40.json",
+          "update": "ThermoMaven-cyd40-update.bin",
+          "host": "thermomaven"
+        }
+      ]
+    },
+    {
       "id": "claudeusage",
       "name": "Claude usage meter",
       "repo": "Claude_usage",
