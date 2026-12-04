@@ -65,8 +65,14 @@
       <select id="board"></select>
       <p class="meta">Pick the same one you used when you first installed it.</p>
     </div>
+    <div class="field">
+      <label for="current"><span class="step">3</span>What's on the board right now</label>
+      <select id="current"></select>
+      <p class="meta">If this board is currently running a different project (or you're not sure), say so here --
+        the address guess below and the warnings use this, not step 1.</p>
+    </div>
     <div class="field" id="addrField">
-      <label for="addr"><span class="step">3</span>The board's address</label>
+      <label for="addr"><span class="step">4</span>The board's address</label>
       <input id="addr" autocomplete="off" spellcheck="false" inputmode="url">
       <p class="meta">Filled in with the board's usual name. If you renamed it, or the name doesn't open, type the IP address
         shown on the board's screen or settings page (for example <code>192.168.1.50</code>).</p>
@@ -113,6 +119,7 @@
 <script>
 const projectSel = document.getElementById("project");
 const boardSel = document.getElementById("board");
+const currentSel = document.getElementById("current");
 const addr = document.getElementById("addr");
 const dl = document.getElementById("dl");
 const openBtn = document.getElementById("open");
@@ -125,8 +132,22 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<":
 function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function recall(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
+// Projects that can flash each other over WiFi (stated in the "If something goes wrong" list
+// below): everything else needs the USB installer to switch into or out of it.
+const SWITCHABLE = ["fishtank", "deerhunt", "showjumping", "fishing"];
+
 const currentProject = () => data.projects.find(p => p.id === projectSel.value);
 const currentEntry = () => currentProject().boards.find(b => b.board === boardSel.value);
+// The project picked in step 3 ("what's on the board now"), or null if left as step 1's project.
+const actualProject = () => {
+  const v = currentSel.value;
+  return v && v !== projectSel.value ? data.projects.find(p => p.id === v) : null;
+};
+// That project's entry for the board in step 2, if it has one.
+const actualEntry = () => {
+  const p = actualProject();
+  return p ? p.boards.find(b => b.board === boardSel.value) : null;
+};
 
 function updateUrl(proj, entry) {
   if (entry.updateUrl) return entry.updateUrl;
@@ -156,28 +177,44 @@ function fillBoards(wanted) {
   const proj = currentProject();
   boardSel.innerHTML = proj.boards.map(b => `<option value="${b.board}">${esc(data.boards[b.board].label)}</option>`).join("");
   if (wanted && proj.boards.some(b => b.board === wanted)) boardSel.value = wanted;
+  currentSel.value = "";  // changing the target project un-assumes any earlier mismatch
   loadVersion(proj);
   setAddrDefault();
 }
 
+function addrKey() { return `ota-addr:${projectSel.value}:${boardSel.value}:${currentSel.value}`; }
+
 function setAddrDefault() {
   const entry = currentEntry();
-  const saved = recall(`ota-addr:${projectSel.value}:${boardSel.value}`);
-  addr.value = saved || (entry.host ? entry.host + ".local" : "");
+  const aEntry = actualEntry();
+  const hostSource = aEntry || entry;  // prefer the address of what's *actually* on the board
+  const saved = recall(addrKey());
+  addr.value = saved || (hostSource && hostSource.host ? hostSource.host + ".local" : "");
   render();
 }
 
 function render() {
   const proj = currentProject();
   const entry = currentEntry();
+  const aProj = actualProject();
   const v = versions[proj.id];
   projectMeta.innerHTML = esc(proj.blurb) + (v ? ` Latest release <span class="version">${esc(v)}</span>.` : "");
-  const url = updateUrl(proj, entry);
+
+  let mismatch = "";
+  if (aProj) {
+    const compatible = SWITCHABLE.includes(aProj.id) && SWITCHABLE.includes(proj.id);
+    if (!compatible) {
+      mismatch = `This board is running ${esc(aProj.name)} right now, which can't take a ${esc(proj.name)} ` +
+                 `update over WiFi. Use the USB installer instead.`;
+    }
+  }
+
+  const url = mismatch ? null : updateUrl(proj, entry);
   const ok = !!url;
   document.getElementById("actions").hidden = !ok;
   document.getElementById("addrField").hidden = !ok;
   document.getElementById("how").hidden = !ok;
-  note.textContent = proj.otaNote || "";
+  note.textContent = mismatch || proj.otaNote || "";
   if (!ok) return;
   dl.href = url;
   dl.innerHTML = `<span class="n">A</span>Download the update file${v ? " (" + esc(v) + ")" : ""}`;
@@ -190,16 +227,19 @@ function render() {
 
 openBtn.addEventListener("click", e => {
   if (!hostOf(addr.value)) { e.preventDefault(); addr.focus(); return; }
-  store(`ota-addr:${projectSel.value}:${boardSel.value}`, addr.value.trim());
+  store(addrKey(), addr.value.trim());
 });
 
 (async () => {
   data = await (await fetch("projects.json", { cache: "no-cache" })).json();
   projectSel.innerHTML = data.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  currentSel.innerHTML = `<option value="">Same as step 1 (or not sure)</option>` +
+    data.projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
   const q = new URLSearchParams(location.search);
   if (data.projects.some(p => p.id === q.get("project"))) projectSel.value = q.get("project");
   projectSel.addEventListener("change", () => fillBoards(boardSel.value));
   boardSel.addEventListener("change", setAddrDefault);
+  currentSel.addEventListener("change", setAddrDefault);
   addr.addEventListener("input", render);
   fillBoards(q.get("board"));
 })();
