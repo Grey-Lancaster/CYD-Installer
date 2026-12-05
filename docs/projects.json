@@ -1,5 +1,5 @@
 {
-  "_readme": "One entry per project. A board either points at the project's own esp-web-tools manifest (\"manifest\") or at a merged factory .bin flashed at 0x0 (\"bin\" + \"chip\"). Paths are relative to https://grey-lancaster.github.io/ so the hub always flashes whatever each project's Pages site currently serves. For the OTA page, \"update\" is the app-only asset name on the project's latest GitHub Release (or \"updateUrl\" for a full URL) and \"host\" is the board's default network name.",
+  "_readme": "One entry per project. A board either points at the project's own esp-web-tools manifest (\"manifest\") or at a merged factory .bin flashed at 0x0 (\"bin\" + \"chip\"). Paths are relative to https://grey-lancaster.github.io/ so the hub always flashes whatever each project's Pages site currently serves. For the OTA page, \"update\" is the app-only asset name on the project's latest GitHub Release (or \"updateUrl\" for a full URL) and \"host\" is the board's default network name. \"layout\" names the board's partition table (see \"layouts\": app slot size and data partitions) so the OTA page can tell whether one project can replace another over WiFi; \"needsData\" lists data partitions a project can't run without.",
   "projects": [
     {
       "id": "photoframe",
@@ -11,46 +11,55 @@
           "board": "cyd28",
           "manifest": "CYD-PhotoFrame/manifest.json",
           "update": "CYD-PhotoFrame-cyd-update.bin",
-          "host": "photoframe"
+          "host": "photoframe",
+          "layout": "min_spiffs"
         },
         {
           "board": "cyd28usb2",
           "manifest": "CYD-PhotoFrame/firmware2.json",
           "update": "CYD-PhotoFrame-cyd2usb-update.bin",
-          "host": "photoframe"
+          "host": "photoframe",
+          "layout": "min_spiffs"
         },
         {
           "board": "cyd28inv",
           "manifest": "CYD-PhotoFrame/CYD2bPhotoFrame.json",
           "update": "CYD-PhotoFrame-cyd2b-update.bin",
-          "host": "photoframe"
+          "host": "photoframe",
+          "layout": "min_spiffs"
         },
         {
           "board": "cyd35",
           "manifest": "CYD-PhotoFrame/cyd35.json",
           "update": "CYD-PhotoFrame-cyd35-update.bin",
-          "host": "photoframe"
+          "host": "photoframe",
+          "layout": "min_spiffs"
         },
         {
           "board": "cyd40",
           "manifest": "CYD-PhotoFrame/cyd40.json",
           "update": "CYD-PhotoFrame-cyd40-update.bin",
-          "host": "photoframe"
+          "host": "photoframe",
+          "layout": "min_spiffs"
         },
         {
           "board": "freenove4",
           "manifest": "CYD-PhotoFrame/freenove4.json",
           "update": "CYD-PhotoFrame-freenove4-update.bin",
-          "host": "photoframe4"
+          "host": "photoframe4",
+          "layout": "pf_s3"
         },
         {
           "board": "freenove28",
           "manifest": "CYD-PhotoFrame/freenove28.json",
           "update": "CYD-PhotoFrame-freenove28-update.bin",
-          "host": "photoframe28"
+          "host": "photoframe28",
+          "layout": "pf_s3"
         }
       ],
-      "otaNote": "Only from PhotoFrame to PhotoFrame. Switching another project to PhotoFrame (or back) needs the USB installer, because PhotoFrame uses a different flash layout."
+      "needsData": [
+        "spiffs"
+      ]
     },
     {
       "id": "fishtank",
@@ -63,35 +72,40 @@
           "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-cyd28.bin",
           "chip": "ESP32",
           "update": "Fish-Tank-cyd28-update.bin",
-          "host": "cydfishtank"
+          "host": "cydfishtank",
+          "layout": "min_spiffs"
         },
         {
           "board": "cyd28usb2",
           "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-cyd28-2usb.bin",
           "chip": "ESP32",
           "update": "Fish-Tank-cyd28usb2-update.bin",
-          "host": "cydfishtank"
+          "host": "cydfishtank",
+          "layout": "min_spiffs"
         },
         {
           "board": "cyd40",
           "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-cyd40.bin",
           "chip": "ESP32",
           "update": "Fish-Tank-cyd40-update.bin",
-          "host": "cydfishtank40"
+          "host": "cydfishtank40",
+          "layout": "min_spiffs"
         },
         {
           "board": "freenove4",
           "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium.bin",
           "chip": "ESP32-S3",
           "update": "Fish-Tank-freenove4-update.bin",
-          "host": "fishtank"
+          "host": "fishtank",
+          "layout": "s3_16mb"
         },
         {
           "board": "freenove28",
           "bin": "CYD-and-Freenove-Fish-Tank/firmware/aquarium-freenove28.bin",
           "chip": "ESP32-S3",
           "update": "Fish-Tank-freenove28-update.bin",
-          "host": "fishtank28"
+          "host": "fishtank28",
+          "layout": "s3_16mb"
         }
       ]
     },
@@ -106,36 +120,44 @@
           "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-cyd28.bin",
           "chip": "ESP32",
           "update": "Deer-Hunt-cyd28-update.bin",
-          "host": "cyddeerhunt"
+          "host": "cyddeerhunt",
+          "layout": "cyd_scenery"
         },
         {
           "board": "cyd28usb2",
           "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-cyd28usb2.bin",
           "chip": "ESP32",
           "update": "Deer-Hunt-cyd28usb2-update.bin",
-          "host": "cyddeerhunt"
+          "host": "cyddeerhunt",
+          "layout": "cyd_scenery"
         },
         {
           "board": "cyd40",
           "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-cyd40.bin",
           "chip": "ESP32",
           "update": "Deer-Hunt-cyd40-update.bin",
-          "host": "deerhunt40"
+          "host": "deerhunt40",
+          "layout": "cyd_scenery"
         },
         {
           "board": "freenove4",
           "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-freenove4.bin",
           "chip": "ESP32-S3",
           "update": "Deer-Hunt-freenove4-update.bin",
-          "host": "deerhunt"
+          "host": "deerhunt",
+          "layout": "s3_16mb"
         },
         {
           "board": "freenove28",
           "bin": "CYD-and-Freenove-Deer-and-Turkey-display/firmware/deer-hunt-freenove28.bin",
           "chip": "ESP32-S3",
           "update": "Deer-Hunt-freenove28-update.bin",
-          "host": "deerhunt28"
+          "host": "deerhunt28",
+          "layout": "s3_16mb"
         }
+      ],
+      "prefersData": [
+        "bgcache"
       ]
     },
     {
@@ -166,7 +188,7 @@
           "chip": "ESP32-S3"
         }
       ],
-      "otaNote": "This one has no WiFi updates. Use the USB installer."
+      "otaNote": "The combo build (both apps on one board) has no WiFi updates, so it needs the USB installer. The regular Fish Tank and Deer Hunt do update over WiFi: if that's what your board runs, pick it in step 1."
     },
     {
       "id": "showjumping",
@@ -179,35 +201,40 @@
           "bin": "Show-Jumping/firmware/show-jumping-cyd28.bin",
           "chip": "ESP32",
           "update": "Show-Jumping-cyd28-update.bin",
-          "host": "cydshowjump"
+          "host": "cydshowjump",
+          "layout": "cyd_scenery"
         },
         {
           "board": "cyd28usb2",
           "bin": "Show-Jumping/firmware/show-jumping-cyd28usb2.bin",
           "chip": "ESP32",
           "update": "Show-Jumping-cyd28usb2-update.bin",
-          "host": "cydshowjump"
+          "host": "cydshowjump",
+          "layout": "cyd_scenery"
         },
         {
           "board": "cyd40",
           "bin": "Show-Jumping/firmware/show-jumping-cyd40.bin",
           "chip": "ESP32",
           "update": "Show-Jumping-cyd40-update.bin",
-          "host": "showjump40"
+          "host": "showjump40",
+          "layout": "cyd_scenery"
         },
         {
           "board": "freenove4",
           "bin": "Show-Jumping/firmware/show-jumping-freenove4.bin",
           "chip": "ESP32-S3",
           "update": "Show-Jumping-freenove4-update.bin",
-          "host": "showjump"
+          "host": "showjump",
+          "layout": "s3_16mb"
         },
         {
           "board": "freenove28",
           "bin": "Show-Jumping/firmware/show-jumping-freenove28.bin",
           "chip": "ESP32-S3",
           "update": "Show-Jumping-freenove28-update.bin",
-          "host": "showjump28"
+          "host": "showjump28",
+          "layout": "s3_16mb"
         }
       ]
     },
@@ -221,31 +248,36 @@
           "board": "cyd28",
           "manifest": "Fishing/firmware/cyd28.json",
           "update": "Fishing-cyd28-app.bin",
-          "host": "games-cyd28"
+          "host": "games-cyd28",
+          "layout": "cyd_scenery"
         },
         {
           "board": "cyd28usb2",
           "manifest": "Fishing/firmware/cyd28usb2.json",
           "update": "Fishing-cyd28usb2-app.bin",
-          "host": "games-cyd28usb2"
+          "host": "games-cyd28usb2",
+          "layout": "cyd_scenery"
         },
         {
           "board": "cyd40",
           "manifest": "Fishing/firmware/cyd40.json",
           "update": "Fishing-cyd40-app.bin",
-          "host": "games-cyd40"
+          "host": "games-cyd40",
+          "layout": "cyd_scenery"
         },
         {
           "board": "freenove4",
           "manifest": "Fishing/firmware/freenove4.json",
           "update": "Fishing-freenove4-app.bin",
-          "host": "games-freenove4"
+          "host": "games-freenove4",
+          "layout": "s3_16mb"
         },
         {
           "board": "freenove28",
           "manifest": "Fishing/firmware/freenove28.json",
           "update": "Fishing-freenove28-app.bin",
-          "host": "games-freenove28"
+          "host": "games-freenove28",
+          "layout": "s3_16mb"
         }
       ]
     },
@@ -259,29 +291,36 @@
           "board": "cyd28",
           "manifest": "CYD_Weather/cyd.json",
           "update": "CYD-Weather-cyd-firmware.bin",
-          "host": "cyd-weather"
+          "host": "cyd-weather",
+          "layout": "weather"
         },
         {
           "board": "cyd28usb2",
           "manifest": "CYD_Weather/cyd2usb.json",
           "update": "CYD-Weather-cyd2usb-firmware.bin",
-          "host": "cyd-weather"
+          "host": "cyd-weather",
+          "layout": "weather"
         },
         {
           "board": "cyd28inv",
           "manifest": "CYD_Weather/cyd2b.json",
           "update": "CYD-Weather-cyd2b-firmware.bin",
-          "host": "cyd-weather"
+          "host": "cyd-weather",
+          "layout": "weather"
         },
         {
           "board": "cyd35",
           "manifest": "CYD_Weather/cyd35.json",
           "update": "CYD-Weather-cyd35-firmware.bin",
-          "host": "cyd-weather"
+          "host": "cyd-weather",
+          "layout": "weather"
         }
       ],
       "otaPath": "/",
-      "otaNote": "Weather has no separate update page: button B opens its settings page. Scroll to Firmware update and pick the file there."
+      "otaNote": "Weather has no separate update page: button B opens its settings page. Scroll to Firmware update and pick the file there.",
+      "needsData": [
+        "spiffs"
+      ]
     },
     {
       "id": "obd2",
@@ -293,25 +332,29 @@
           "board": "cyd28",
           "manifest": "CYD-OBD2/cyd.json",
           "update": "CYD-OBD-cyd-firmware.bin",
-          "host": "cyd-obd2"
+          "host": "cyd-obd2",
+          "layout": "cyd_2mb_slots"
         },
         {
           "board": "cyd28usb2",
           "manifest": "CYD-OBD2/cyd2usb.json",
           "update": "CYD-OBD-cyd2usb-firmware.bin",
-          "host": "cyd-obd2"
+          "host": "cyd-obd2",
+          "layout": "cyd_2mb_slots"
         },
         {
           "board": "cyd28inv",
           "manifest": "CYD-OBD2/cyd2b.json",
           "update": "CYD-OBD-cyd2b-firmware.bin",
-          "host": "cyd-obd2"
+          "host": "cyd-obd2",
+          "layout": "cyd_2mb_slots"
         },
         {
           "board": "cyd35",
           "manifest": "CYD-OBD2/cyd35.json",
           "update": "CYD-OBD-cyd35-firmware.bin",
-          "host": "cyd-obd2"
+          "host": "cyd-obd2",
+          "layout": "cyd_2mb_slots"
         }
       ]
     },
@@ -325,25 +368,29 @@
           "board": "cyd28",
           "manifest": "Thermomaven/cyd28.json",
           "update": "ThermoMaven-cyd-update.bin",
-          "host": "thermomaven"
+          "host": "thermomaven",
+          "layout": "cyd_2mb_slots"
         },
         {
           "board": "cyd40",
           "manifest": "Thermomaven/cyd40.json",
           "update": "ThermoMaven-cyd40-update.bin",
-          "host": "thermomaven"
+          "host": "thermomaven",
+          "layout": "cyd_2mb_slots"
         },
         {
           "board": "freenove4",
           "manifest": "Thermomaven/freenove4.json",
           "update": "ThermoMaven-freenove4-update.bin",
-          "host": "thermomaven4"
+          "host": "thermomaven4",
+          "layout": "tm_s3"
         },
         {
           "board": "freenove28",
           "manifest": "Thermomaven/freenove28.json",
           "update": "ThermoMaven-freenove28-update.bin",
-          "host": "thermomaven28"
+          "host": "thermomaven28",
+          "layout": "tm_s3"
         }
       ]
     },
@@ -401,6 +448,53 @@
     "crowpanel7": {
       "label": "Elecrow CrowPanel 7\" (ESP32-S3, 800x480)",
       "hint": ""
+    }
+  },
+  "layouts": {
+    "min_spiffs": {
+      "slot": 1966080,
+      "data": [
+        "spiffs"
+      ],
+      "about": "ESP32 min_spiffs.csv"
+    },
+    "cyd_scenery": {
+      "slot": 1835008,
+      "data": [
+        "bgcache"
+      ],
+      "about": "boards/partitions_cyd.csv (Deer Hunt scenery cache)"
+    },
+    "s3_16mb": {
+      "slot": 6553600,
+      "data": [
+        "spiffs"
+      ],
+      "about": "ESP32-S3 default_16MB.csv"
+    },
+    "pf_s3": {
+      "slot": 2621440,
+      "data": [
+        "spiffs"
+      ],
+      "about": "CYD-PhotoFrame 2-Freenove4/partitions.csv"
+    },
+    "tm_s3": {
+      "slot": 2621440,
+      "data": [],
+      "about": "CYD_Themomaven partitions_freenove4.csv"
+    },
+    "cyd_2mb_slots": {
+      "slot": 2031616,
+      "data": [],
+      "about": "CYD-OBD2 / CYD_Themomaven partitions.csv"
+    },
+    "weather": {
+      "slot": 1769472,
+      "data": [
+        "spiffs"
+      ],
+      "about": "CYD_Weather partitions.csv"
     }
   }
 }

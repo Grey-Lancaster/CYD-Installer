@@ -104,8 +104,8 @@
         Nothing was changed; pick the right board and try again.</li>
       <li><strong>White screen or odd colours after the update:</strong> it's the right project but the wrong board.
         It's still on WiFi, so update again with another board choice.</li>
-      <li><strong>Switching to a different project:</strong> Fish Tank, Deer Hunt, Show Jumping and Fishing can replace each other
-        this way (WiFi carries over; it may ask for touch calibration again). Anything else, use the USB installer.</li>
+      <li><strong>Switching to a different project:</strong> set step 3 to what the board runs now. The page checks whether the new
+        project fits the board's current memory layout and tells you if it needs the USB installer instead.</li>
     </ul>
   </div>
 
@@ -132,9 +132,8 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<":
 function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function recall(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
-// Projects that can flash each other over WiFi (stated in the "If something goes wrong" list
-// below): everything else needs the USB installer to switch into or out of it.
-const SWITCHABLE = ["fishtank", "deerhunt", "showjumping", "fishing"];
+// Release asset sizes per project, so a project switch can be checked against the board's app slot.
+const assetSizes = {};
 
 const currentProject = () => data.projects.find(p => p.id === projectSel.value);
 const currentEntry = () => currentProject().boards.find(b => b.board === boardSel.value);
@@ -168,9 +167,42 @@ async function loadVersion(proj) {
   versions[proj.id] = null;
   try {
     const r = await fetch(`https://api.github.com/repos/Grey-Lancaster/${proj.repo}/releases/latest`);
-    if (r.ok) versions[proj.id] = (await r.json()).tag_name;
+    if (r.ok) {
+      const rel = await r.json();
+      versions[proj.id] = rel.tag_name;
+      assetSizes[proj.id] = Object.fromEntries((rel.assets || []).map(a => [a.name, a.size]));
+    }
   } catch (e) {}
-  if (currentProject() === proj) render();
+  if (currentProject() === proj || actualProject() === proj) render();
+}
+
+const fmtMB = n => (n / 1048576).toFixed(2) + " MB";
+
+// Can the project running on the board (aProj/aEntry) take proj/entry over WiFi?
+// OTA writes the new app into the spare app slot of the board's CURRENT partition table, so what matters is
+// that the app fits that slot and that any data partition it can't run without is in that table.
+// Returns { block: "...", warn: "..." }.
+function switchCheck(aProj, aEntry, proj, entry) {
+  if (!aEntry) return { block: `${esc(aProj.name)} wasn't made for this board, so it can't be on it. Check step 2 and step 3.` };
+  if (!updateUrl(aProj, aEntry)) return { block: `${esc(aProj.name)} has no WiFi updates, so it can't receive ${esc(proj.name)} over WiFi. ` +
+      `Use the USB installer once; after that ${esc(proj.name)} updates over WiFi from this page.` };
+  const L = data.layouts || {};
+  const from = L[aEntry.layout];
+  const usb = `Use the USB installer to switch it once; after that ${esc(proj.name)} updates over WiFi from this page.`;
+  if (!from || !L[entry.layout]) return { warn: `I can't check whether ${esc(proj.name)} fits on a board set up for ${esc(aProj.name)}. ` +
+      `If the update page refuses the file, or the board won't start afterwards, use the USB installer.` };
+  const missing = (proj.needsData || []).filter(x => !from.data.includes(x));
+  if (missing.length) return { block: `${esc(proj.name)} needs a storage area (${missing.join(", ")}) that a board set up for ` +
+      `${esc(aProj.name)} doesn't have. ${usb}` };
+  const size = (assetSizes[proj.id] || {})[entry.update];
+  if (size && size > from.slot) return { block: `The ${esc(proj.name)} update (${fmtMB(size)}) is bigger than the space a board set up for ` +
+      `${esc(aProj.name)} has for it (${fmtMB(from.slot)}). ${usb}` };
+  let warn = `This works: the board keeps ${esc(aProj.name)}'s memory layout, and ${esc(proj.name)} ` +
+      (size ? `(${fmtMB(size)}) fits in it (${fmtMB(from.slot)}).` : `should fit in it (${fmtMB(from.slot)}).`) +
+      ` It may ask you to set up WiFi or calibrate the touch screen once, because each project keeps its own settings.`;
+  const slower = (proj.prefersData || []).filter(x => !from.data.includes(x));
+  if (slower.length) warn += ` ${esc(proj.name)} will run a bit slower until you do a USB install, which adds its scenery cache.`;
+  return { warn };
 }
 
 function fillBoards(wanted) {
@@ -200,26 +232,27 @@ function render() {
   const v = versions[proj.id];
   projectMeta.innerHTML = esc(proj.blurb) + (v ? ` Latest release <span class="version">${esc(v)}</span>.` : "");
 
-  let mismatch = "";
-  if (aProj) {
-    const compatible = SWITCHABLE.includes(aProj.id) && SWITCHABLE.includes(proj.id);
-    if (!compatible) {
-      mismatch = `This board is running ${esc(aProj.name)} right now, which can't take a ${esc(proj.name)} ` +
-                 `update over WiFi. Use the USB installer instead.`;
-    }
+  let mismatch = "", info = "";
+  if (aProj && updateUrl(proj, entry)) {
+    const c = switchCheck(aProj, actualEntry(), proj, entry);
+    mismatch = c.block || "";
+    info = c.warn || "";
   }
+  // The update page that opens belongs to whatever is running on the board now.
+  const running = aProj || proj;
 
   const url = mismatch ? null : updateUrl(proj, entry);
   const ok = !!url;
   document.getElementById("actions").hidden = !ok;
   document.getElementById("addrField").hidden = !ok;
   document.getElementById("how").hidden = !ok;
-  note.textContent = mismatch || proj.otaNote || "";
+  note.innerHTML = mismatch || (!updateUrl(proj, entry) ? esc(proj.otaNote || "")
+    : [info, esc(running.otaNote || "")].filter(Boolean).join("<br><br>"));
   if (!ok) return;
   dl.href = url;
   dl.innerHTML = `<span class="n">A</span>Download the update file${v ? " (" + esc(v) + ")" : ""}`;
   const host = hostOf(addr.value);
-  openBtn.href = host ? `http://${host}${proj.otaPath || "/update"}` : "#";
+  openBtn.href = host ? `http://${host}${running.otaPath || "/update"}` : "#";
   openBtn.innerHTML = `<span class="n">B</span>Open the board's update page` + (host ? ` (${esc(host)})` : "");
   const p = new URLSearchParams({ project: proj.id, board: entry.board });
   history.replaceState(null, "", "?" + p.toString());
@@ -242,6 +275,7 @@ openBtn.addEventListener("click", e => {
   currentSel.addEventListener("change", setAddrDefault);
   addr.addEventListener("input", render);
   fillBoards(q.get("board"));
+  if (data.projects.some(p => p.id === q.get("current"))) { currentSel.value = q.get("current"); setAddrDefault(); }
 })();
 </script>
 </body>
